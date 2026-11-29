@@ -5,6 +5,7 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
+#include <format>
 #include <string>
 
 #include "core/file.hpp"
@@ -14,6 +15,13 @@ class Shader{
     Shader(std::string vertShaderPath, std::string fragShaderPath){
         this->compileShader(vertShaderPath,fragShaderPath);
     }
+
+    Shader(std::string folderName)
+        : Shader(
+            std::format("./assets/{}/vert.glsl", folderName),
+            std::format("./assets/{}/frag.glsl", folderName)
+        )
+    {}
 
     ~Shader(){
         this->terminate();

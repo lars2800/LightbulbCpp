@@ -94,7 +94,7 @@ class Program{
         };
 
         std::shared_ptr<Mesh> cubeMesh = std::make_shared<Mesh>(vertices, indices);
-        std::shared_ptr<Shader> defaultShader = std::make_shared<Shader>(std::string("../../assets/vert.glsl"), std::string("../../assets/frag.glsl"));
+        std::shared_ptr<Shader> defaultShader = std::make_shared<Shader>(std::string("simplePos"));
         Transform transform1;
 
         // Create first cube

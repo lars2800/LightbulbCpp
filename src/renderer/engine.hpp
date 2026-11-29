@@ -6,7 +6,7 @@
 #include <GLFW/glfw3.h>
 #include <spdlog/spdlog.h>
 
-#include "graphics/scene.hpp"
+#include "renderer/scene.hpp"
 #include "graphics/window.hpp"
 #include "core/event.hpp"
 
@@ -26,6 +26,11 @@ class Engine{
         // Setup OpenGl
         glClearColor(0.1,0.1,0.1,0.0);
         glEnable(GL_DEPTH_TEST);
+
+        // Back face culling
+        //glFrontFace(GL_CCW);
+        //glEnable(GL_CULL_FACE);
+        //glCullFace(GL_BACK);
 
     }
     ~Engine(){

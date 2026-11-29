@@ -1,6 +1,7 @@
 #version 330 core
 
 layout (location = 0) in vec3 aPos;
+layout (location = 1) in vec3 aCol;
 
 uniform mat4 model;
 uniform mat4 view;
@@ -11,8 +12,5 @@ out vec4 vertexColor;
 void main()
 {
     gl_Position = projection * view * model * vec4(aPos, 1.0);
-
-    vec3 color = aPos + vec3(0.5f );
-    color = vec3(mod(color.x,2.0f), mod(color.y,2.0f), mod(color.z,2.0f) );
-    vertexColor = vec4(color, 1.0);
+    vertexColor = vec4(aCol, 1.0);
 }

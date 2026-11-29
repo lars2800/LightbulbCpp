@@ -7,6 +7,7 @@
 #include <spdlog/spdlog.h>
 
 #include "renderer/scene.hpp"
+#include "renderer/lighting.hpp"
 #include "graphics/window.hpp"
 #include "core/event.hpp"
 
@@ -19,6 +20,7 @@ class Engine{
 
     Window window;
     Scene scene;
+    Lights lights;
 
     Engine(){
         spdlog::info("Initialzing");

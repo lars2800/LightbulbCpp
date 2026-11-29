@@ -5,8 +5,7 @@
 *.slo
 *.lo
 *.o
-*.obj
-!./assets
+*.obj !./assets/
 
 # Precompiled Headers
 *.gch

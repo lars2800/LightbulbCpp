@@ -45,10 +45,10 @@ add_subdirectory(
     ${CMAKE_CURRENT_BINARY_DIR}/glad_cmake
 )
 
-# Generate OpenGL 3.3 Core loader
-glad_add_library(glad_gl_core_33 STATIC
-    API gl:core=3.3
-    LOCATION "${CMAKE_CURRENT_BINARY_DIR}/generated/glad_gl_core_33"
+# Generate OpenGL 4.3 Core loader
+glad_add_library(glad_gl_core_43 STATIC
+    API gl:core=4.3
+    LOCATION "${CMAKE_CURRENT_BINARY_DIR}/generated/glad_gl_core_43"
 )
 
 # OpenGL
@@ -62,7 +62,7 @@ add_executable(${PROJECT_NAME}
 # Link libraries
 target_link_libraries(${PROJECT_NAME} PRIVATE
     glfw
-    glad_gl_core_33
+    glad_gl_core_43
     OpenGL::GL
     spdlog::spdlog
     glm::glm

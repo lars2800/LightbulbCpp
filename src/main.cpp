@@ -29,11 +29,17 @@ class Program{
         // Setup a basic camera controller
         flyController.emplace(&engine.scene.camera, 3.0f);
 
-        std::shared_ptr<Mesh> model = std::make_shared<Mesh>( ObjReader::readObj("scene") );
+        // Setup basic scene
+        std::shared_ptr<Mesh> model = std::make_shared<Mesh>( ObjReader::readObj("monkey") );
         std::shared_ptr<Shader> defaultShader = std::make_shared<Shader>(std::string("simplePos"));
         Transform transform;
         Object object(transform,defaultShader,model);
         engine.scene.objects.push_back(std::move(object));
+
+        // Add a light
+        Light light( glm::vec4(0.0f, 3.0f, 0.0f, 1.0f), glm::vec4(1.0f), 1.0 );
+        engine.lights.lights.push_back(light);
+        engine.lights.uploadBuffer();
     }
 
     static void input(Engine& engine,float dt){

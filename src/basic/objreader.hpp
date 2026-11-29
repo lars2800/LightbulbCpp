@@ -6,6 +6,7 @@
 #include <vector>
 #include <stdexcept>
 #include <format>
+#include <unordered_map>
 
 #include "core/file.hpp"
 #include "graphics/mesh.hpp"
@@ -17,6 +18,7 @@ public:
     static Mesh readObj(std::string model)
     {
         spdlog::info(std::format("reading: ./assets/{}.obj", model));
+
         std::string raw = FileHandler::readFile(
             std::format("./assets/{}.obj", model)
         );
@@ -24,9 +26,14 @@ public:
         std::istringstream stream(raw);
         std::string line;
 
-        // Vertex layout: position (xyz) + color (rgb)
+        // Vertex layout: position (xyz) + color (rgb) + normal (xyz)
+        std::vector<float> positions;
+        std::vector<float> normals;
         std::vector<float> vertices;
         std::vector<unsigned int> indices;
+
+        // Maps position/normal combinations to mesh vertex indices.
+        std::unordered_map<std::string, unsigned int> vertexMap;
 
         while (std::getline(stream, line))
         {
@@ -35,7 +42,6 @@ public:
 
             lineStream >> type;
 
-            // Ignore empty lines and comments
             if (type.empty() || type[0] == '#')
                 continue;
 
@@ -48,21 +54,27 @@ public:
                 float b = 1.0f;
 
                 if (!(lineStream >> x >> y >> z))
-                {
-                    spdlog::error("Error whilst reading OBJ!");
                     throw std::runtime_error("Invalid OBJ vertex");
-                }
 
                 // Optional vertex color
                 lineStream >> r >> g >> b;
 
-                vertices.push_back(x);
-                vertices.push_back(y);
-                vertices.push_back(z);
+                positions.insert(positions.end(), {
+                    x, y, z, r, g, b
+                });
+            }
 
-                vertices.push_back(r);
-                vertices.push_back(g);
-                vertices.push_back(b);
+            // Vertex normal
+            else if (type == "vn")
+            {
+                float x, y, z;
+
+                if (!(lineStream >> x >> y >> z))
+                    throw std::runtime_error("Invalid OBJ normal");
+
+                normals.insert(normals.end(), {
+                    x, y, z
+                });
             }
 
             // Face
@@ -73,24 +85,100 @@ public:
 
                 while (lineStream >> token)
                 {
-                    // Extract vertex index (ignore vt/vn)
-                    size_t slash = token.find('/');
-                    std::string vertexIndex = token.substr(0, slash);
+                    int positionIndex = -1;
+                    int normalIndex = -1;
 
-                    int index = parseIndex(
-                        vertexIndex,
-                        vertices.size() / 6
+                    // Parse v/vt/vn or v//vn or v
+                    size_t firstSlash = token.find('/');
+                    size_t secondSlash = token.find(
+                        '/',
+                        firstSlash == std::string::npos
+                            ? firstSlash
+                            : firstSlash + 1
                     );
 
-                    if (index < 0 ||
-                        index >= static_cast<int>(vertices.size() / 6))
+                    std::string positionToken =
+                        token.substr(0, firstSlash);
+
+                    positionIndex = parseIndex(
+                        positionToken,
+                        positions.size() / 6
+                    );
+
+                    if (firstSlash != std::string::npos &&
+                        secondSlash != std::string::npos &&
+                        secondSlash + 1 < token.size())
+                    {
+                        normalIndex = parseIndex(
+                            token.substr(secondSlash + 1),
+                            normals.size() / 3
+                        );
+                    }
+
+                    if (positionIndex < 0 ||
+                        positionIndex >= static_cast<int>(positions.size() / 6))
                     {
                         throw std::runtime_error(
                             "OBJ vertex index out of range"
                         );
                     }
 
-                    face.push_back(static_cast<unsigned int>(index));
+                    if (normalIndex < 0 &&
+                        normalIndex != -1)
+                    {
+                        throw std::runtime_error(
+                            "OBJ normal index out of range"
+                        );
+                    }
+
+                    if (normalIndex >= static_cast<int>(normals.size() / 3))
+                    {
+                        throw std::runtime_error(
+                            "OBJ normal index out of range"
+                        );
+                    }
+
+                    // Each unique position/normal pair gets its own vertex.
+                    std::string key = std::to_string(positionIndex) + "/" +
+                                      std::to_string(normalIndex);
+
+                    auto it = vertexMap.find(key);
+
+                    if (it != vertexMap.end())
+                    {
+                        face.push_back(it->second);
+                    }
+                    else
+                    {
+                        unsigned int newIndex =
+                            static_cast<unsigned int>(vertices.size() / 9);
+
+                        // Position + color
+                        for (int i = 0; i < 6; i++)
+                            vertices.push_back(
+                                positions[positionIndex * 6 + i]
+                            );
+
+                        // Normal
+                        if (normalIndex >= 0)
+                        {
+                            for (int i = 0; i < 3; i++)
+                                vertices.push_back(
+                                    normals[normalIndex * 3 + i]
+                                );
+                        }
+                        else
+                        {
+                            // Default normal when OBJ has no normals.
+                            vertices.insert(
+                                vertices.end(),
+                                {0.0f, 0.0f, 0.0f}
+                            );
+                        }
+
+                        vertexMap[key] = newIndex;
+                        face.push_back(newIndex);
+                    }
                 }
 
                 if (face.size() < 3)
@@ -98,7 +186,7 @@ public:
                         "OBJ face has fewer than 3 vertices"
                     );
 
-                // Triangulate polygon using a triangle fan
+                // Triangulate polygon using a triangle fan.
                 for (size_t i = 1; i + 1 < face.size(); i++)
                 {
                     indices.push_back(face[0]);
@@ -114,21 +202,19 @@ public:
 private:
     static int parseIndex(
         const std::string& token,
-        size_t vertexCount
+        size_t count
     )
     {
-        // OBJ indices start at 1.
-        // Negative indices are relative to the end.
         int index = std::stoi(token);
 
         if (index > 0)
             return index - 1;
 
         if (index < 0)
-            return static_cast<int>(vertexCount) + index;
+            return static_cast<int>(count) + index;
 
         throw std::runtime_error(
-            "OBJ vertex index cannot be zero"
+            "OBJ index cannot be zero"
         );
     }
 };

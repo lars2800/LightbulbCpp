@@ -9,7 +9,7 @@
 class Camera{
     public:
 
-    Transform transform = Transform( glm::vec3(0.0f, 0.0f, 1.0f), glm::vec3(0.0f) );
+    Transform transform = Transform( glm::vec3(0.0f, 0.0f, 5.0f), glm::vec3(0.0f) );
     float fovy = glm::radians(90.0f);
     float aspect = ( 1.0f / 1.0f );
     float near = 0.01f;

@@ -18,8 +18,6 @@ class Window{
     }
 
     ~Window(){
-        spdlog::info("Terminating window");
-
         this->terminate();
     }
 
@@ -69,6 +67,12 @@ class Window{
         return ( glfwGetMouseButton(this->window, key) == GLFW_PRESS );
     }
 
+    float getRatio(){
+        int width, height;
+        glfwGetWindowSize(this->window, &width, &height);
+        return (float)width/(float)height;
+    }
+
     glm::vec2 getMouseDelta(){
         double x, y;
         glfwGetCursorPos(this->window, &x, &y);
@@ -103,9 +107,10 @@ class Window{
         glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
         glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
         glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-        glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
+        glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
         glfwWindowHint(GLFW_DECORATED, GLFW_TRUE);
 
+        
     }
 
     void createWindow(){
@@ -116,6 +121,12 @@ class Window{
             spdlog::critical("GLFW window creation failed!");
             return;
         }
+
+        // Set callbacks
+        glfwSetWindowSizeCallback(window, [](GLFWwindow* window, int width, int height){
+            glViewport(0, 0, width, height);
+        });
+
 
         // Set OpenGL context
         glfwMakeContextCurrent(this->window);
@@ -134,6 +145,7 @@ class Window{
 
     void terminate(){
         if ( this->window != nullptr ){
+            spdlog::info("Terminating window");
             glfwDestroyWindow(this->window);
             this->window = nullptr;
         }

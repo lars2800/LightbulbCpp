@@ -1,4 +1,5 @@
 #include <optional>
+#include <memory>
 
 #include <spdlog/spdlog.h>
 
@@ -18,13 +19,14 @@ class Program{
         engine.initE.hook(Program::init);
         engine.inputE.hook(Program::input);
         engine.run();
+
         return 0;
     }
 
     static void init(Engine& engine){
         
         // Setup a basic camera controller
-        flyController.emplace(&engine.scene.camera, 1.0f);
+        flyController.emplace(&engine.scene.camera, 3.0f);
 
         // Setup a basic cube
         std::vector<float> vertices = {
@@ -91,11 +93,19 @@ class Program{
             21, 23, 22
         };
 
-        Mesh mesh(vertices, indices);
-        Transform transform;
-        Shader defaultShader(std::string("../../assets/vert.glsl"), std::string("../../assets/frag.glsl"));
-        Object cube(transform,defaultShader,mesh);
+        std::shared_ptr<Mesh> cubeMesh = std::make_shared<Mesh>(vertices, indices);
+        std::shared_ptr<Shader> defaultShader = std::make_shared<Shader>(std::string("../../assets/vert.glsl"), std::string("../../assets/frag.glsl"));
+        Transform transform1;
+
+        // Create first cube
+        Object cube(transform1,defaultShader,cubeMesh);
         engine.scene.objects.push_back(std::move(cube));
+
+        // Let's create a second cube
+        Transform transform2 = transform1;
+        transform2.position += glm::vec3(2.0f, 0.0f, 0.0f);
+        Object cube2(transform2,defaultShader,cubeMesh);
+        engine.scene.objects.push_back(std::move(cube2));
     }
 
     static void input(Engine& engine,float dt){

@@ -17,8 +17,8 @@ class Scene{ // Defines the scne for the graphics parts (meshes, shaders, lights
     void draw(){
         for ( int i = 0; i < this->objects.size(); i++ ){
             objects[i].use();
-            objects[i].shader.setMat4("view",camera.getViewMatrix());
-            objects[i].shader.setMat4("projection",camera.getPerspectiveMatrix());
+            objects[i].shader->setMat4("view",camera.getViewMatrix());
+            objects[i].shader->setMat4("projection",camera.getPerspectiveMatrix());
             objects[i].draw();
         }
     }

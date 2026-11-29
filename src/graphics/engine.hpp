@@ -25,12 +25,7 @@ class Engine{
 
         // Setup OpenGl
         glClearColor(0.1,0.1,0.1,0.0);
-
-        /*
-        // Setup a default shader
-        Shader defaultShader(std::string("../../assets/vert.glsl"), std::string("../../assets/frag.glsl"));
-        this->shaders.push_back(std::move(defaultShader));
-        */
+        glEnable(GL_DEPTH_TEST);
 
     }
     ~Engine(){
@@ -67,7 +62,8 @@ class Engine{
             this->inputE.trigger(*this,dt);
 
             // Render
-            glClear(GL_COLOR_BUFFER_BIT);
+            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+            this->scene.camera.aspect = this->window.getRatio();
             this->scene.draw();
             window.flipBuffers();
 

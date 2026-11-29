@@ -5,8 +5,8 @@
 class FlyController{
     public:
     float speed = 1.0f;
-    float sensX = 30.0f;
-    float sensY = 30.0f;
+    float sensX = 15.0f;
+    float sensY = 15.0f;
 
     FlyController(Camera* camera, float speed): camera(camera), speed(speed){}
 
